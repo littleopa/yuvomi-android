@@ -93,6 +93,7 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
             }
             return
         }
+        ids.forEach { store.setLoading(it, true); render(app, mgr, it) }
         val done = goAsync()
         Thread {
             try {
@@ -108,14 +109,21 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
                         }
                         store.saveRows(id, rows)
                         store.setState(id, State.OK)
+                        store.setError(id, null)
                     } catch (_: NotSignedIn) {
                         store.saveRows(id, emptyList())
                         store.setState(id, State.SIGNED_OUT)
-                    } catch (e: Exception) {
+                    } catch (e: Throwable) {
                         android.util.Log.w("YuvomiWidget", "${kind.name} refresh failed: $e")
                         store.setState(id, State.OFFLINE)
+                        store.setError(id, e.javaClass.simpleName)
                     }
-                    render(app, mgr, id)
+                    store.setLoading(id, false)
+                    try {
+                        render(app, mgr, id)
+                    } catch (e: Throwable) {
+                        android.util.Log.e("YuvomiWidget", "${kind.name} render failed", e)
+                    }
                     mgr.notifyAppWidgetViewDataChanged(id, R.id.list)
                 }
             } finally {
@@ -245,13 +253,21 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.next, broadcast(ctx, id, ACTION_NAV, "next") { putExtra(EXTRA_DELTA, 1) })
         }
 
+        val st = statusText(ctx, store, id, state)
+        v.setTextViewText(R.id.status, st)
+        v.setViewVisibility(R.id.status, if (st.isEmpty()) View.GONE else View.VISIBLE)
+    }
+
+    /** "Lädt …", "Nicht angemeldet", "Offline · 00:31 (SocketTimeoutException)" or nothing. */
+    private fun statusText(ctx: Context, store: Store, id: Int, state: State): String {
+        if (store.loading(id)) return ctx.getString(R.string.w_loading)
         val time = store.time(id)
-        if (state == State.OFFLINE && time > 0) {
-            v.setTextViewText(R.id.status, ctx.getString(R.string.w_offline_since,
-                DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))))
-            v.setViewVisibility(R.id.status, View.VISIBLE)
-        } else {
-            v.setViewVisibility(R.id.status, View.GONE)
+        return when (state) {
+            State.SIGNED_OUT -> ctx.getString(R.string.w_status_signed_out)
+            State.OFFLINE -> (if (time > 0) ctx.getString(R.string.w_offline_since,
+                DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))) else ctx.getString(R.string.w_offline)) +
+                (store.error(id)?.let { " ($it)" } ?: "")
+            else -> ""
         }
     }
 
@@ -306,10 +322,8 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         val days = store.weekDays(id)
 
         v.setTextViewText(R.id.title, Cal.weekMonth(offset))
-        val time = store.time(id)
-        v.setTextViewText(R.id.status, Cal.weekTitle(ctx, offset) +
-            if (state == State.OFFLINE && time > 0) " · " + ctx.getString(R.string.w_offline_since,
-                DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))) else "")
+        val st = statusText(ctx, store, id, state)
+        v.setTextViewText(R.id.status, Cal.weekTitle(ctx, offset) + if (st.isEmpty()) "" else " · $st")
         v.setOnClickPendingIntent(R.id.title_box,
             if (offset != 0) broadcast(ctx, id, ACTION_NAV, "nav0") { putExtra(EXTRA_DELTA, 0) }
             else openApp(ctx, id, "/calendar"))

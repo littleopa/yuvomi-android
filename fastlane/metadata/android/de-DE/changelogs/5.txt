@@ -1,0 +1,1 @@
+Widgets warten länger auf langsame Server (wichtig für den Monatskalender) und zeigen im Kopf an, ob sie gerade laden, nicht angemeldet oder offline sind – mit Grund.

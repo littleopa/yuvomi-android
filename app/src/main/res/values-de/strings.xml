@@ -89,6 +89,7 @@
     <string name="w_week_days">Welche Tage?</string>
     <string name="w_week_5">Montag bis Freitag</string>
     <string name="w_week_7">Ganze Woche</string>
+    <string name="w_status_signed_out">Nicht angemeldet</string>
     <plurals name="w_in_days">
         <item quantity="one">in %d Tag</item>
         <item quantity="other">in %d Tagen</item>

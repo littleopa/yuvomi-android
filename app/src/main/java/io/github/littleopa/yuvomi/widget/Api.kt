@@ -27,8 +27,8 @@ class Api(private val base: String, private val cookie: String) {
         val c = URL(base + "/api/v1" + path).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
-            c.connectTimeout = 8000
-            c.readTimeout = 8000
+            c.connectTimeout = 10000
+            c.readTimeout = 20000 // a month of events can take a while on a small server
             c.instanceFollowRedirects = false
             c.setRequestProperty("Accept", "application/json")
             c.setRequestProperty("Cookie", cookie)

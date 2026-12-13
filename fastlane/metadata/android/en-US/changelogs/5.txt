@@ -1,0 +1,1 @@
+Widgets wait longer for slow servers (matters for the month calendar) and show in their header whether they are loading, signed out or offline – with the reason.

@@ -33,6 +33,12 @@ class Store(context: Context) {
 
     fun time(id: Int): Long = sp.getLong("time_$id", 0)
 
+    /** Why the last load failed (shown in the widget header), and whether one is running. */
+    fun error(id: Int): String? = sp.getString("error_$id", null)
+    fun setError(id: Int, e: String?) { sp.edit().putString("error_$id", e).commit() }
+    fun loading(id: Int): Boolean = sp.getBoolean("loading_$id", false)
+    fun setLoading(id: Int, on: Boolean) { sp.edit().putBoolean("loading_$id", on).commit() }
+
     /** Shopping widget: the chosen list (0 = first list). */
     fun listId(id: Int): Long = sp.getLong("list_$id", 0)
     fun listName(id: Int): String? = sp.getString("listname_$id", null)
@@ -54,7 +60,7 @@ class Store(context: Context) {
 
     fun forget(id: Int) {
         sp.edit().apply {
-            listOf("rows_", "time_", "state_", "list_", "listname_", "events_", "offset_", "sel_", "days_").forEach { remove(it + id) }
+            listOf("rows_", "time_", "state_", "list_", "listname_", "events_", "offset_", "sel_", "days_", "error_", "loading_").forEach { remove(it + id) }
         }.commit()
     }
 
