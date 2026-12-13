@@ -1,0 +1,1 @@
+Woche: unter dem Zeitraster stehen jetzt die Termine des gewählten Tages (Tag im Raster antippen). Widgets zeigen deutlicher an, wenn sie nicht angemeldet oder offline sind.

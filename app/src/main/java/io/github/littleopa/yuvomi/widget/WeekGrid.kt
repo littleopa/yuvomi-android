@@ -36,7 +36,7 @@ object WeekGrid {
 
     fun draw(
         ctx: Context, events: List<CalEvent>, first: Calendar, days: Int,
-        widthPx: Int, heightPx: Int, density: Float,
+        widthPx: Int, heightPx: Int, density: Float, selected: String? = null,
     ): Bitmap {
         val w = max(widthPx, 50)
         val h = max(heightPx, 50)
@@ -65,9 +65,13 @@ object WeekGrid {
         dayList.forEachIndexed { i, d ->
             val isToday = i == todayIdx
             val cx = hourW + colW * i + colW / 2
+            val box = RectF(cx - 15 * dp, 1 * dp, cx + 15 * dp, headerH - 2 * dp)
             if (isToday) {
                 fill.color = brand
-                c.drawRoundRect(RectF(cx - 15 * dp, 1 * dp, cx + 15 * dp, headerH - 2 * dp), 8 * dp, 8 * dp, fill)
+                c.drawRoundRect(box, 8 * dp, 8 * dp, fill)
+            } else if (keys[i] == selected) {
+                val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.5f * dp; color = brand }
+                c.drawRoundRect(box, 8 * dp, 8 * dp, ring)
             }
             wdPaint.color = if (isToday) ctx.getColor(R.color.w_on_brand) else sub
             numPaint.color = if (isToday) ctx.getColor(R.color.w_on_brand) else text

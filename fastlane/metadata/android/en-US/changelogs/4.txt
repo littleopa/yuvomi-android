@@ -1,0 +1,1 @@
+Week: the events of the picked day are now listed under the time grid (tap a day in the grid). Widgets show more clearly when they are signed out or offline.

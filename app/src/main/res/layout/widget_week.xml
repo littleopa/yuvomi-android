@@ -61,7 +61,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1.6">
 
         <ImageView
             android:id="@+id/grid"
@@ -86,6 +86,23 @@
         <FrameLayout android:id="@+id/col6" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" />
         </LinearLayout>
 
+    </FrameLayout>
+
+    <!-- events of the picked day -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingStart="6dp">
+
+        <ListView
+            android:id="@+id/list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:scrollbars="none" />
+
         <TextView
             android:id="@+id/empty"
             android:layout_width="match_parent"
@@ -93,8 +110,7 @@
             android:gravity="center"
             android:text="@string/w_loading"
             android:textColor="@color/w_sub"
-            android:textSize="13sp"
-            android:visibility="gone" />
+            android:textSize="13sp" />
     </FrameLayout>
 
     <LinearLayout

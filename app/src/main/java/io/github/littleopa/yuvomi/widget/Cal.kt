@@ -156,14 +156,23 @@ object Cal {
     }
 
     /** Selected day of a month widget: the stored one, else today (if shown), else the 1st. */
-    fun selectedDay(store: Store, id: Int): String {
+    fun selectedDay(store: Store, id: Int, kind: Kind): String {
         val offset = store.offset(id)
         store.selected(id)?.let { return it }
-        return if (offset == 0) day(Fmt.startOfToday()) else day(monthFirst(offset))
+        val today = day(Fmt.startOfToday())
+        if (kind == Kind.WEEK) {
+            // today if it is shown, else the first shown day
+            val shown = days(weekFirst(offset, store.weekDays(id)), store.weekDays(id)).map { day(it) }
+            return if (today in shown) today else shown.first()
+        }
+        return if (offset == 0) today else day(monthFirst(offset))
     }
 
     /** The list lines of a calendar widget, from the cached events. */
     fun rows(ctx: Context, kind: Kind, store: Store, id: Int): List<Row> {
+        // nothing loaded because signed out / offline: keep the list empty so its
+        // empty text ("Bitte in der App anmelden" …) stays visible
+        if (store.state(id) != State.OK && store.events(id).length() == 0) return emptyList()
         val events = parse(store.events(id))
         val offset = store.offset(id)
         val (first, n) = range(kind, offset)
@@ -179,9 +188,8 @@ object Cal {
                         sub = listOf(r.lead, r.sub).filter { it.isNotBlank() }.joinToString(" · "))
                 }
             }
-            Kind.WEEK -> Unit // drawn as a grid (WeekGrid), no list
-            Kind.MONTH -> {
-                val d = selectedDay(store, id)
+            Kind.WEEK, Kind.MONTH -> { // the picked day under the grid
+                val d = selectedDay(store, id, kind)
                 val c = parseDay(d) ?: first
                 out += Row(id = rid++, title = dayHeader(ctx, c), url = "/calendar?date=$d", type = Row.HEADER)
                 val list = onDay(events, d)

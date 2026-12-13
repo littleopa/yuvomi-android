@@ -58,14 +58,14 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
                 val store = Store(ctx)
                 val delta = intent.getIntExtra(EXTRA_DELTA, 0)
                 store.setOffset(id, if (delta == 0) 0 else store.offset(id) + delta)
-                if (kind != Kind.WEEK) store.saveRows(id, Cal.rows(ctx, kind, store, id))
+                store.saveRows(id, Cal.rows(ctx, kind, store, id))
                 val mgr = AppWidgetManager.getInstance(ctx)
                 render(ctx, mgr, id)
                 mgr.notifyAppWidgetViewDataChanged(id, R.id.list)
                 refresh(ctx, intArrayOf(id))
             }
             ACTION_SELECT -> if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                // month: show the tapped day's events (from cache, no network)
+                // month/week: show the tapped day's events (from cache, no network)
                 val store = Store(ctx)
                 store.select(id, intent.getStringExtra(EXTRA_DAY))
                 store.saveRows(id, Cal.rows(ctx, kind, store, id))
@@ -192,6 +192,13 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         }
         if (kind == Kind.MONTH) renderMonth(ctx, v, store, id)
 
+        bindList(ctx, v, id, state)
+
+        mgr.updateAppWidget(id, v)
+    }
+
+    /** The scrolling list part: adapter, empty text and the click template. */
+    private fun bindList(ctx: Context, v: RemoteViews, id: Int, state: State) {
         v.setTextViewText(R.id.empty, ctx.getString(when (state) {
             State.OK -> kind.empty
             State.NO_SERVER -> R.string.w_no_server
@@ -214,8 +221,6 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         val mutable = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
         v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(
             ctx, id, template, PendingIntent.FLAG_UPDATE_CURRENT or mutable))
-
-        mgr.updateAppWidget(id, v)
     }
 
     /** Title, refresh, offline note and (week/month) paging arrows. */
@@ -256,7 +261,7 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         val (first, n) = Cal.range(Kind.MONTH, offset)
         val month = Cal.monthFirst(offset).get(java.util.Calendar.MONTH)
         val events = Cal.parse(store.events(id))
-        val selected = Cal.selectedDay(store, id)
+        val selected = Cal.selectedDay(store, id, kind)
         val days = Cal.days(first, n)
         WEEKDAY_IDS.forEachIndexed { i, wid -> v.setTextViewText(wid, Fmt.weekdayShort(days[i].time)) }
         val brand = ctx.getColor(R.color.brand)
@@ -317,14 +322,7 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
 
-        if (state == State.SIGNED_OUT || state == State.NO_SERVER) {
-            v.setTextViewText(R.id.empty, ctx.getString(
-                if (state == State.NO_SERVER) R.string.w_no_server else R.string.w_signed_out))
-            v.setViewVisibility(R.id.empty, View.VISIBLE)
-            v.setOnClickPendingIntent(R.id.empty, openApp(ctx, id, "/"))
-        } else {
-            v.setViewVisibility(R.id.empty, View.GONE)
-        }
+        bindList(ctx, v, id, state)
 
         // bitmap size from the widget's current size (portrait: min width × max height)
         val opts = mgr.getAppWidgetOptions(id)
@@ -334,19 +332,20 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         if (wDp <= 0) wDp = 320
         if (hDp <= 0) hDp = 380
         val gridWDp = wDp - 16
-        val gridHDp = hDp - 16 - 44 - 30
+        // grid and list share the middle 1.6 : 1 (layout weights)
+        val gridHDp = ((hDp - 16 - 44 - 30) * 1.6f / 2.6f).toInt()
         // at most 2x: sharp enough, and the bitmap stays small for the widget host
         val scale = minOf(ctx.resources.displayMetrics.density, 2f)
         val first = Cal.weekFirst(offset, days)
         val bmp = WeekGrid.draw(ctx, Cal.parse(store.events(id)), first, days,
-            (gridWDp * scale).toInt(), (gridHDp * scale).toInt(), scale)
+            (gridWDp * scale).toInt(), (gridHDp * scale).toInt(), scale, Cal.selectedDay(store, id, kind))
         v.setImageViewBitmap(R.id.grid, bmp)
 
         Cal.days(first, 7).forEachIndexed { i, c ->
             val col = WEEK_COL_IDS[i]
             if (i < days) {
                 v.setViewVisibility(col, View.VISIBLE)
-                v.setOnClickPendingIntent(col, openApp(ctx, id, "/calendar?date=${Cal.day(c)}", "col$i"))
+                v.setOnClickPendingIntent(col, broadcast(ctx, id, ACTION_SELECT, "col$i") { putExtra(EXTRA_DAY, Cal.day(c)) })
             } else {
                 v.setViewVisibility(col, View.GONE)
             }
