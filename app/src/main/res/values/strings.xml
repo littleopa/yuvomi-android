@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name" translatable="false">Yuvomi</string>
+    <string name="setup_title">Connect to your Yuvomi</string>
+    <string name="setup_text">Enter the address of your self-hosted Yuvomi server.</string>
+    <string name="setup_hint">https://yuvomi.example.com</string>
+    <string name="setup_connect">Connect</string>
+    <string name="setup_checking">Checking…</string>
+    <string name="setup_invalid">Please enter a valid address.</string>
+    <string name="setup_unreachable">No Yuvomi server found at this address.</string>
+    <string name="change_server">Change server</string>
+    <string name="change_server_confirm">Sign out and connect to a different server? Push notifications for this server will be turned off.</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="offline_title">No connection</string>
+    <string name="offline_text">Yuvomi cannot be reached right now.</string>
+    <string name="retry">Try again</string>
+    <string name="link_failed">Cannot open link</string>
+    <string name="download_started">Downloading %s</string>
+    <string name="download_saved">Saved to Downloads: %s</string>
+    <string name="download_failed">Saving failed</string>
+    <string name="channel_name">Notifications</string>
+    <string name="channel_desc">Reminders and messages from Yuvomi</string>
+    <string name="push_fallback_text">You have a new notification.</string>
+    <string name="push_need_distributor_title">Push service needed</string>
+    <string name="push_need_distributor_text">Yuvomi delivers notifications via UnifiedPush — battery- and data-friendly, without Google. Install a distributor app such as ntfy or NextPush, then turn on notifications again.</string>
+    <string name="push_learn_more">Learn more</string>
+    <string name="push_pick_distributor">Choose push service</string>
+</resources>

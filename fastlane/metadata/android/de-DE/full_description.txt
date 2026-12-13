@@ -1,0 +1,17 @@
+<p>Eine inoffizielle Android-App für <a href="https://github.com/ulsklyc/yuvomi">Yuvomi</a>, den selbst gehosteten Familienplaner (Kalender, Aufgaben, Einkaufslisten, Essensplan, Dokumente und mehr).</p>
+
+<p>Die App zeigt die Weboberfläche <b>deines eigenen Yuvomi-Servers</b> als Vollbild-App und ergänzt, was der Browser ohne Google nicht bietet:</p>
+<ul>
+<li><b>Push-Benachrichtigungen über UnifiedPush</b> – Erinnerungen und Meldungen kommen sofort über eine Verteiler-App wie ntfy oder NextPush. Der Verteiler hält eine einzige, gemeinsame Verbindung für alle Apps; diese App fragt nie selbst ab und hat keinen eigenen Hintergrunddienst: akku- und datensparend.</li>
+<li>Keine Google-Dienste, kein Firebase, kein Tracking, keine Statistik.</li>
+<li>Funktioniert mit einem unveränderten Yuvomi-Server: Die App spricht Standard-Web-Push (RFC 8030/8291), der Server schickt einfach an den UnifiedPush-Endpunkt.</li>
+<li>Anmeldung mit Passwort oder Single Sign-on (z. B. Home Assistant / OIDC) bleibt in der App.</li>
+<li>Datei-Upload (Belege, Fotos, Kontakte) und Downloads.</li>
+<li>Helles und dunkles Design, Deutsch und Englisch.</li>
+</ul>
+
+<p><b>Du brauchst</b> einen eigenen Yuvomi-Server (Version 2.x), den dein Handy erreicht, und für Benachrichtigungen einen UnifiedPush-Verteiler (z. B. ntfy, NextPush, Sunup). Benachrichtigungen schaltest du wie gewohnt in den Yuvomi-Einstellungen ein.</p>
+
+<p>Eine Variante mit Google-Push als Rückfall (auf Handys mit Google Play-Diensten ohne extra App) gibt es auf GitHub.</p>
+
+<p>Diese App gehört nicht zum Yuvomi-Projekt.</p>

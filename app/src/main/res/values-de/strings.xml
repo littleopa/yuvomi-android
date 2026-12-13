@@ -1,0 +1,27 @@
+<resources>
+    <string name="setup_title">Mit deinem Yuvomi verbinden</string>
+    <string name="setup_text">Gib die Adresse deines selbst gehosteten Yuvomi-Servers ein.</string>
+    <string name="setup_hint">https://yuvomi.example.com</string>
+    <string name="setup_connect">Verbinden</string>
+    <string name="setup_checking">Wird geprüft …</string>
+    <string name="setup_invalid">Bitte eine gültige Adresse eingeben.</string>
+    <string name="setup_unreachable">Unter dieser Adresse wurde kein Yuvomi-Server gefunden.</string>
+    <string name="change_server">Server ändern</string>
+    <string name="change_server_confirm">Abmelden und mit einem anderen Server verbinden? Push-Benachrichtigungen für diesen Server werden abgeschaltet.</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="offline_title">Keine Verbindung</string>
+    <string name="offline_text">Yuvomi ist gerade nicht erreichbar.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="link_failed">Link kann nicht geöffnet werden</string>
+    <string name="download_started">Lade %s herunter</string>
+    <string name="download_saved">In Downloads gespeichert: %s</string>
+    <string name="download_failed">Speichern fehlgeschlagen</string>
+    <string name="channel_name">Benachrichtigungen</string>
+    <string name="channel_desc">Erinnerungen und Meldungen von Yuvomi</string>
+    <string name="push_fallback_text">Du hast eine neue Benachrichtigung.</string>
+    <string name="push_need_distributor_title">Push-Dienst nötig</string>
+    <string name="push_need_distributor_text">Yuvomi stellt Benachrichtigungen über UnifiedPush zu – akku- und datensparend, ohne Google. Installiere eine Verteiler-App wie ntfy oder NextPush und schalte die Benachrichtigungen danach erneut ein.</string>
+    <string name="push_learn_more">Mehr erfahren</string>
+    <string name="push_pick_distributor">Push-Dienst wählen</string>
+</resources>
