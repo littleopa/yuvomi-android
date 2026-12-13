@@ -1,5 +1,6 @@
 package io.github.littleopa.yuvomi
 
+import io.github.littleopa.yuvomi.widget.YuvomiWidget
 import org.unifiedpush.android.connector.FailedReason
 import org.unifiedpush.android.connector.PushService
 import org.unifiedpush.android.connector.data.PushEndpoint
@@ -24,6 +25,8 @@ class PushServiceImpl : PushService() {
 
     override fun onMessage(message: PushMessage, instance: String) {
         Notifier.fromPush(this, message)
+        // something changed on the server: the widgets reload (no extra polling)
+        YuvomiWidget.refreshAll(this)
     }
 
     override fun onRegistrationFailed(reason: FailedReason, instance: String) {

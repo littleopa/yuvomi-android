@@ -19,6 +19,11 @@ notifications via [UnifiedPush](https://unifiedpush.org).
 - **Notifications via UnifiedPush** – battery- and data-friendly, no Firebase SDK
   (the `full` build can fall back to Google push, see below)
 - Asks once after the first sign-in whether to turn on notifications
+- **10 home screen widgets:** events, agenda by day, today, week, month calendar, tasks,
+  shopping list, meal plan, birthdays and reminders – tasks, shopping items and reminders
+  can be ticked off right in the widget. Widgets reuse the app's sign-in and only load
+  when something can have changed (hourly, when you leave the app, after a push message,
+  at midnight, or on the refresh button)
 - Sign-in with password or SSO (OIDC, e.g. Home Assistant) stays in the app
 - File upload and downloads, light/dark theme, English and German
 - No trackers, no analytics, no Google libraries

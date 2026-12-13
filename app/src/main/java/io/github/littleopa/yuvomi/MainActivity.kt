@@ -26,6 +26,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.webkit.CookieManager
+import io.github.littleopa.yuvomi.widget.YuvomiWidget
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -176,6 +177,7 @@ class MainActivity : Activity(), Push.Listener {
         WebStorage.getInstance().deleteAllData()
         web?.clearCache(true)
         trustedHosts.clear()
+        YuvomiWidget.reset(this)
         showSetup()
     }
 
@@ -571,7 +573,13 @@ border-radius:12px;background:#7C4DF0;color:#fff;font-size:16px;min-width:200px}
     }
 
     override fun onResume() { super.onResume(); web?.onResume(); Push.listener = this }
-    override fun onPause() { super.onPause(); CookieManager.getInstance().flush(); web?.onPause() }
+    override fun onPause() {
+        super.onPause()
+        CookieManager.getInstance().flush()
+        web?.onPause()
+        // the user may have changed something: bring the widgets up to date
+        YuvomiWidget.refreshAll(this)
+    }
 
     override fun onDestroy() {
         if (Push.listener === this) Push.listener = null

@@ -2,4 +2,10 @@
     <color name="bg">#F5F3ED</color>
     <color name="bg_dark">#191816</color>
     <color name="brand">#7C4DF0</color>
+    <color name="w_bg">#F2F5F3ED</color>
+    <color name="w_text">#FF1F1D1A</color>
+    <color name="w_sub">#FF6E6A63</color>
+    <color name="w_alert">#FFD32F2F</color>
+    <color name="w_faint">#666E6A63</color>
+    <color name="w_on_brand">#FFFFFFFF</color>
 </resources>

@@ -1,0 +1,8 @@
+<resources>
+    <color name="w_bg">#F2191816</color>
+    <color name="w_text">#FFF1EFEA</color>
+    <color name="w_sub">#FFA29E96</color>
+    <color name="w_alert">#FFFF6B6B</color>
+    <color name="w_faint">#66A29E96</color>
+    <color name="w_on_brand">#FFFFFFFF</color>
+</resources>

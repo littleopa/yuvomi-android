@@ -1,0 +1,1 @@
+Ten home screen widgets: events, agenda, today, week, month calendar, tasks, shopping list, meal plan, birthdays and reminders. Tasks, shopping items and reminders can be ticked off right in the widget.
