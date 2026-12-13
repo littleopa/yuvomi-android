@@ -98,6 +98,44 @@
   PushManager.supportedContentEncodings = ['aes128gcm'];
   window.PushManager = PushManager;
 
+  // --- First start: offer notifications once the user is signed in ----------
+  var offering = false;
+  function csrfToken(me) {
+    if (me && me.csrfToken) return me.csrfToken;
+    var c = document.cookie.split(';').map(function (x) { return x.trim(); })
+      .filter(function (x) { return x.indexOf('csrf-token=') === 0; })[0];
+    return c ? c.slice('csrf-token='.length) : '';
+  }
+  function maybeOfferPush() {
+    if (offering || !N.shouldOfferPush()) return;
+    offering = true;
+    (async function () {
+      var me = await fetch('/api/v1/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+      if (!me.ok) return; // not signed in yet – try again after the next navigation
+      var meData = await me.json().catch(function () { return {}; });
+      if (!N.shouldOfferPush()) return;
+      if ((await call('offerPush')) !== 'yes') return;
+      if ((await YNotification.requestPermission()) !== 'granted') return N.pushOfferDone(false);
+      var key = await fetch('/api/v1/push/vapid-public-key', { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+      var sub = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key.data.key });
+      var res = await fetch('/api/v1/push/subscribe', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken(meData) },
+        body: JSON.stringify(sub.toJSON()),
+      });
+      N.pushOfferDone(res.ok);
+    })().catch(function () { N.pushOfferDone(false); }).finally(function () { offering = false; });
+  }
+  var offerTimer = null;
+  function scheduleOffer() { clearTimeout(offerTimer); offerTimer = setTimeout(maybeOfferPush, 1500); }
+  ['pushState', 'replaceState'].forEach(function (m) {
+    var orig = history[m];
+    history[m] = function () { var r = orig.apply(this, arguments); scheduleOffer(); return r; };
+  });
+  window.addEventListener('popstate', scheduleOffer);
+  window.addEventListener('load', scheduleOffer);
+
   if (window.ServiceWorkerRegistration) {
     var proto = ServiceWorkerRegistration.prototype;
     Object.defineProperty(proto, 'pushManager', { get: function () { return pushManager; }, configurable: true });

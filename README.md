@@ -11,6 +11,7 @@ notifications via [UnifiedPush](https://unifiedpush.org).
 - Enter your server address once, then Yuvomi runs full-screen like a native app
 - **Notifications via UnifiedPush** – battery- and data-friendly, no Firebase SDK
   (the `full` build can fall back to Google push, see below)
+- Asks once after the first sign-in whether to turn on notifications
 - Sign-in with password or SSO (OIDC, e.g. Home Assistant) stays in the app
 - File upload and downloads, light/dark theme, English and German
 - No trackers, no analytics, no Google libraries

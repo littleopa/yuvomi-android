@@ -25,4 +25,10 @@
     <string name="push_need_distributor_text">Yuvomi delivers notifications via UnifiedPush — battery- and data-friendly, without Google. Install a distributor app such as ntfy or NextPush, then turn on notifications again.</string>
     <string name="push_learn_more">Learn more</string>
     <string name="push_pick_distributor">Choose push service</string>
+    <string name="offer_push_title">Turn on notifications?</string>
+    <string name="offer_push_text">Yuvomi can remind you of appointments, tasks and reminders – even when the app is closed. You can change this later in Yuvomi\'s settings.</string>
+    <string name="offer_push_yes">Turn on</string>
+    <string name="offer_push_no">Not now</string>
+    <string name="offer_push_done">Notifications are on</string>
+    <string name="offer_push_failed">Notifications could not be turned on. You can try again in Yuvomi\'s settings.</string>
 </resources>

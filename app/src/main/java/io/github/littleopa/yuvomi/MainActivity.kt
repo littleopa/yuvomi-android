@@ -171,6 +171,7 @@ class MainActivity : Activity(), Push.Listener {
         try { UnifiedPush.unregister(this, Push.INSTANCE) } catch (_: Exception) {}
         prefs.clearSubscription()
         prefs.vapid = null
+        prefs.pushOffered = false
         CookieManager.getInstance().removeAllCookies(null)
         WebStorage.getInstance().deleteAllData()
         web?.clearCache(true)
@@ -404,6 +405,33 @@ border-radius:12px;background:#7C4DF0;color:#fff;font-size:16px;min-width:200px}
                 resolve(id, true, "denied")
             }
         }
+    }
+
+    private var offerDialogOpen = false
+
+    /** One-time question after the first sign-in. */
+    fun offerPush(id: Int) {
+        if (offerDialogOpen || prefs.pushOffered) return resolve(id, true, "no")
+        offerDialogOpen = true
+        var answered = false
+        fun answer(yes: Boolean) {
+            if (answered) return
+            answered = true
+            offerDialogOpen = false
+            prefs.pushOffered = true
+            resolve(id, true, if (yes) "yes" else "no")
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.offer_push_title)
+            .setMessage(R.string.offer_push_text)
+            .setPositiveButton(R.string.offer_push_yes) { _, _ -> answer(true) }
+            .setNegativeButton(R.string.offer_push_no) { _, _ -> answer(false) }
+            .setOnDismissListener { answer(false) }
+            .show()
+    }
+
+    fun pushOfferDone(ok: Boolean) {
+        Toast.makeText(this, if (ok) R.string.offer_push_done else R.string.offer_push_failed, Toast.LENGTH_LONG).show()
     }
 
     fun subscribePush(id: Int, vapid: String) {

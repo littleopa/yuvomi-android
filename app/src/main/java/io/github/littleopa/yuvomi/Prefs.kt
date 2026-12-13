@@ -15,6 +15,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("notif_asked", false)
         set(v) = sp.edit().putBoolean("notif_asked", v).apply()
 
+    /** The one-time "turn on notifications?" question was answered (per server). */
+    var pushOffered: Boolean
+        get() = sp.getBoolean("push_offered", false)
+        set(v) = sp.edit().putBoolean("push_offered", v).apply()
+
     /** VAPID key (base64url) the page asked for on its last subscribe(). */
     var vapid: String?
         get() = sp.getString("vapid", null)

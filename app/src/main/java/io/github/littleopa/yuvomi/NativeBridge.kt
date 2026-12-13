@@ -39,6 +39,21 @@ class NativeBridge(private val activity: MainActivity) {
     }
 
     @JavascriptInterface
+    fun shouldOfferPush(): Boolean =
+        allowed() && !Prefs(activity).pushOffered && Prefs(activity).subscriptionJson() == null
+
+    @JavascriptInterface
+    fun offerPush(id: Int) {
+        if (!allowed()) return activity.resolve(id, true, "no")
+        activity.runOnUiThread { activity.offerPush(id) }
+    }
+
+    @JavascriptInterface
+    fun pushOfferDone(ok: Boolean) {
+        if (allowed()) activity.runOnUiThread { activity.pushOfferDone(ok) }
+    }
+
+    @JavascriptInterface
     fun changeServer() {
         if (allowed()) activity.runOnUiThread { activity.confirmChangeServer() }
     }

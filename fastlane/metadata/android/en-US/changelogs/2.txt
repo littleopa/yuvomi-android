@@ -1,0 +1,1 @@
+After the first sign-in the app asks once whether to turn on notifications.

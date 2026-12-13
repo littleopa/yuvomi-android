@@ -24,4 +24,10 @@
     <string name="push_need_distributor_text">Yuvomi stellt Benachrichtigungen über UnifiedPush zu – akku- und datensparend, ohne Google. Installiere eine Verteiler-App wie ntfy oder NextPush und schalte die Benachrichtigungen danach erneut ein.</string>
     <string name="push_learn_more">Mehr erfahren</string>
     <string name="push_pick_distributor">Push-Dienst wählen</string>
+    <string name="offer_push_title">Benachrichtigungen einschalten?</string>
+    <string name="offer_push_text">Yuvomi kann dich an Termine, Aufgaben und Erinnerungen erinnern – auch wenn die App geschlossen ist. Du kannst das später in den Yuvomi-Einstellungen ändern.</string>
+    <string name="offer_push_yes">Einschalten</string>
+    <string name="offer_push_no">Nicht jetzt</string>
+    <string name="offer_push_done">Benachrichtigungen sind aktiv</string>
+    <string name="offer_push_failed">Benachrichtigungen konnten nicht eingeschaltet werden. Du kannst es in den Yuvomi-Einstellungen erneut versuchen.</string>
 </resources>
