@@ -6,6 +6,13 @@ notifications via [UnifiedPush](https://unifiedpush.org).
 
 > Not affiliated with the Yuvomi project. You need your own Yuvomi server.
 
+## Install
+
+- **F-Droid repo (auto-updates):** add [littleopa.github.io/fdroid](https://littleopa.github.io/fdroid/) to
+  F-Droid, Droid-ify or Neo Store – or use this address:
+  `https://littleopa.github.io/fdroid/repo?fingerprint=4A4F42245D10ABD4287E8F18B1CDE91BBE98E6C4DB602CBBC9228F3D4C39AB50`
+- **APK:** [latest release](https://github.com/littleopa/yuvomi-android/releases/latest)
+
 ## Features
 
 - Enter your server address once, then Yuvomi runs full-screen like a native app
