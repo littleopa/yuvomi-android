@@ -1,0 +1,1 @@
+Month calendar: fixed a crash on days where an all-day event met a multi-day one.

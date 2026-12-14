@@ -58,7 +58,9 @@ object Cal {
     fun onDay(events: List<CalEvent>, day: String): List<CalEvent> =
         events.filter { it.startDay <= day && day <= it.endDay }
             .sortedWith(compareBy<CalEvent> { it.start != null && it.startDay == day }
-                .thenBy { if (it.startDay == day) it.start?.time ?: 0 else 0 }
+                // always Long: "?: 0" would be a Long and "else 0" an Int, and
+                // comparing the two crashes (all-day event next to a multi-day one)
+                .thenBy { e -> val t: Long = if (e.startDay == day) e.start?.time ?: 0L else 0L; t }
                 .thenBy { it.title.lowercase() })
 
     fun day(c: Calendar): String = Fmt.isoDay(c.time)

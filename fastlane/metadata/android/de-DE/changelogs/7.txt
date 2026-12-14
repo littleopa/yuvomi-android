@@ -1,0 +1,1 @@
+Monatskalender: Absturz behoben, wenn an einem Tag ein ganztägiger Termin neben einem mehrtägigen lag.
