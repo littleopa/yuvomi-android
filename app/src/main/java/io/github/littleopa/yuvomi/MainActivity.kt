@@ -93,6 +93,22 @@ class MainActivity : Activity(), Push.Listener {
         val saved = prefs.server
         if (saved == null || intent?.action == ACTION_CHANGE_SERVER) showSetup()
         else openServer(Uri.parse(saved), state, intent)
+        CrashLog.take(this)?.let { showCrash(it) }
+    }
+
+    /** A crash or widget error happened: show it so it can be sent to the developer. */
+    private fun showCrash(report: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.crash_title)
+            .setMessage(getString(R.string.crash_message) + "\n\n" + report.take(1500))
+            .setNegativeButton(R.string.close, null)
+            .setPositiveButton(R.string.crash_share) { _, _ ->
+                try {
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(Intent.EXTRA_TEXT, report), null))
+                } catch (_: Exception) {}
+            }
+            .show()
     }
 
     // ---------------------------------------------------------------- setup

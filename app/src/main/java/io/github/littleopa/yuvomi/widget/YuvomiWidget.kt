@@ -13,6 +13,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.Toast
+import io.github.littleopa.yuvomi.CrashLog
 import io.github.littleopa.yuvomi.MainActivity
 import io.github.littleopa.yuvomi.Notifier
 import io.github.littleopa.yuvomi.Prefs
@@ -94,42 +95,47 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
             return
         }
         ids.forEach { store.setLoading(it, true); render(app, mgr, it) }
+        // a job may run for minutes; a broadcast is cut off after about 10 s,
+        // too short for a month of events from a slow server
+        if (WidgetJob.schedule(app, javaClass.name, ids)) return
         val done = goAsync()
         Thread {
-            try {
-                ids.forEach { id ->
-                    try {
-                        val rows = try {
-                            load(app, api, store, id)
-                        } catch (e: java.io.IOException) {
-                            if (e is NotSignedIn) throw e
-                            // a process just started from a broadcast may get the network a moment later
-                            Thread.sleep(1500)
-                            load(app, api, store, id)
-                        }
-                        store.saveRows(id, rows)
-                        store.setState(id, State.OK)
-                        store.setError(id, null)
-                    } catch (_: NotSignedIn) {
-                        store.saveRows(id, emptyList())
-                        store.setState(id, State.SIGNED_OUT)
-                    } catch (e: Throwable) {
-                        android.util.Log.w("YuvomiWidget", "${kind.name} refresh failed: $e")
-                        store.setState(id, State.OFFLINE)
-                        store.setError(id, e.javaClass.simpleName)
-                    }
-                    store.setLoading(id, false)
-                    try {
-                        render(app, mgr, id)
-                    } catch (e: Throwable) {
-                        android.util.Log.e("YuvomiWidget", "${kind.name} render failed", e)
-                    }
-                    mgr.notifyAppWidgetViewDataChanged(id, R.id.list)
-                }
-            } finally {
-                done.finish()
-            }
+            try { work(app, api, ids) } finally { done.finish() }
         }.start()
+    }
+
+    /** Loads and redraws [ids]. Runs off the main thread (in [WidgetJob] or a broadcast thread). */
+    fun work(app: Context, api: Api?, ids: IntArray) {
+        val store = Store(app)
+        val mgr = AppWidgetManager.getInstance(app)
+        ids.forEach { id ->
+            try {
+                if (api == null) throw NotSignedIn()
+                val rows = try {
+                    load(app, api, store, id)
+                } catch (e: java.io.IOException) {
+                    if (e is NotSignedIn) throw e
+                    // a process just started from a broadcast may get the network a moment later
+                    Thread.sleep(1500)
+                    load(app, api, store, id)
+                }
+                store.saveRows(id, rows)
+                store.setState(id, State.OK)
+                store.setError(id, null)
+            } catch (_: NotSignedIn) {
+                store.saveRows(id, emptyList())
+                store.setState(id, State.SIGNED_OUT)
+            } catch (e: Throwable) {
+                android.util.Log.w("YuvomiWidget", "${kind.name} refresh failed", e)
+                // not a network problem: a bug, keep the report for the app to show
+                if (e !is java.io.IOException) CrashLog.save(app, e, "${kind.name} widget load")
+                store.setState(id, State.OFFLINE)
+                store.setError(id, e.javaClass.simpleName)
+            }
+            store.setLoading(id, false)
+            render(app, mgr, id)
+            try { mgr.notifyAppWidgetViewDataChanged(id, R.id.list) } catch (_: Throwable) {}
+        }
     }
 
     private fun load(ctx: Context, api: Api, store: Store, id: Int): List<Row> {
@@ -178,7 +184,25 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         if (kind == Kind.WEEK) render(ctx, mgr, id) // the grid bitmap follows the size
     }
 
+    /** Draws the widget; a bug here must not take the app down, it is reported instead. */
     private fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
+        try {
+            draw(ctx, mgr, id)
+        } catch (e: Throwable) {
+            android.util.Log.e("YuvomiWidget", "${kind.name} render failed", e)
+            try { CrashLog.save(ctx, e, "${kind.name} widget render") } catch (_: Throwable) {}
+            try {
+                val v = RemoteViews(ctx.packageName, R.layout.widget)
+                v.setTextViewText(R.id.title, ctx.getString(kind.title))
+                v.setTextViewText(R.id.status, e.javaClass.simpleName)
+                v.setOnClickPendingIntent(R.id.refresh, broadcast(ctx, id, ACTION_REFRESH, "refresh"))
+                v.setOnClickPendingIntent(R.id.title, openApp(ctx, id, "/"))
+                mgr.updateAppWidget(id, v)
+            } catch (_: Throwable) {}
+        }
+    }
+
+    private fun draw(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val store = Store(ctx)
         val state = store.state(id)
         if (kind == Kind.WEEK) return renderWeek(ctx, mgr, id, store, state)
@@ -260,7 +284,11 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
 
     /** "Lädt …", "Nicht angemeldet", "Offline · 00:31 (SocketTimeoutException)" or nothing. */
     private fun statusText(ctx: Context, store: Store, id: Int, state: State): String {
-        if (store.loading(id)) return ctx.getString(R.string.w_loading)
+        val since = store.loadingSince(id)
+        if (since > 0) {
+            return if (System.currentTimeMillis() - since < LOAD_LIMIT_MS) ctx.getString(R.string.w_loading)
+            else ctx.getString(R.string.w_load_stuck)
+        }
         val time = store.time(id)
         return when (state) {
             State.SIGNED_OUT -> ctx.getString(R.string.w_status_signed_out)
@@ -378,6 +406,8 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         )
 
     companion object {
+        /** After this long a load counts as cut off by the system. */
+        const val LOAD_LIMIT_MS = 120_000L
         const val ACTION_REFRESH = "io.github.littleopa.yuvomi.widget.REFRESH"
         const val ACTION_CHECK = "io.github.littleopa.yuvomi.widget.CHECK"
         const val EXTRA_ROW = "row"

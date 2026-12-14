@@ -1,0 +1,1 @@
+Widgets laden im Hintergrund als Job statt mit 10-Sekunden-Grenze (behebt den leeren Monatskalender und einen Absturz). Fehler in Widgets beenden die App nicht mehr; tritt einer auf, zeigt die App beim nächsten Start einen Bericht zum Senden.

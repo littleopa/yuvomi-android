@@ -31,7 +31,14 @@ class WidgetService : RemoteViewsService() {
         override fun getItemId(position: Int) = rows.getOrNull(position)?.id ?: position.toLong()
         override fun hasStableIds() = true
 
-        override fun getViewAt(position: Int): RemoteViews {
+        override fun getViewAt(position: Int): RemoteViews = try {
+            view(position)
+        } catch (e: Throwable) {
+            io.github.littleopa.yuvomi.CrashLog.save(ctx, e, "widget list row")
+            RemoteViews(ctx.packageName, R.layout.widget_item)
+        }
+
+        private fun view(position: Int): RemoteViews {
             val r = rows.getOrNull(position) ?: return RemoteViews(ctx.packageName, R.layout.widget_item)
             val open = Intent().putExtra(YuvomiWidget.EXTRA_OP, "open")
                 .putExtra(io.github.littleopa.yuvomi.Notifier.EXTRA_URL, r.url)

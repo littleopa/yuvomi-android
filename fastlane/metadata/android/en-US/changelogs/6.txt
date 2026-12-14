@@ -1,0 +1,1 @@
+Widgets now load in a background job instead of within a 10-second limit (fixes the empty month calendar and a crash). Widget errors no longer close the app; if one happens, the app shows a report to send on its next start.

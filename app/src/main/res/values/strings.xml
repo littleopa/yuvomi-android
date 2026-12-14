@@ -95,4 +95,9 @@
         <item quantity="one">in %d day</item>
         <item quantity="other">in %d days</item>
     </plurals>
+    <string name="close">Close</string>
+    <string name="crash_title">Yuvomi ran into an error</string>
+    <string name="crash_message">Please send this report to the developer so the error can be fixed. It shows where in the code the error happened.</string>
+    <string name="crash_share">Send report</string>
+    <string name="w_load_stuck">Loading stopped</string>
 </resources>

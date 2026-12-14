@@ -94,4 +94,9 @@
         <item quantity="one">in %d Tag</item>
         <item quantity="other">in %d Tagen</item>
     </plurals>
+    <string name="close">Schließen</string>
+    <string name="crash_title">In Yuvomi ist ein Fehler aufgetreten</string>
+    <string name="crash_message">Bitte schick diesen Bericht an den Entwickler, damit der Fehler behoben werden kann. Er zeigt, an welcher Stelle im Code der Fehler passiert ist.</string>
+    <string name="crash_share">Bericht senden</string>
+    <string name="w_load_stuck">Laden abgebrochen</string>
 </resources>

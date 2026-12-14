@@ -36,8 +36,11 @@ class Store(context: Context) {
     /** Why the last load failed (shown in the widget header), and whether one is running. */
     fun error(id: Int): String? = sp.getString("error_$id", null)
     fun setError(id: Int, e: String?) { sp.edit().putString("error_$id", e).commit() }
-    fun loading(id: Int): Boolean = sp.getBoolean("loading_$id", false)
-    fun setLoading(id: Int, on: Boolean) { sp.edit().putBoolean("loading_$id", on).commit() }
+    /** When the running load started (0 = none). A load the system cut off leaves it behind. */
+    fun loadingSince(id: Int): Long = try { sp.getLong("loadsince_$id", 0) } catch (_: Exception) { 0 }
+    fun setLoading(id: Int, on: Boolean) {
+        sp.edit().putLong("loadsince_$id", if (on) System.currentTimeMillis() else 0).remove("loading_$id").commit()
+    }
 
     /** Shopping widget: the chosen list (0 = first list). */
     fun listId(id: Int): Long = sp.getLong("list_$id", 0)
@@ -60,7 +63,7 @@ class Store(context: Context) {
 
     fun forget(id: Int) {
         sp.edit().apply {
-            listOf("rows_", "time_", "state_", "list_", "listname_", "events_", "offset_", "sel_", "days_", "error_", "loading_").forEach { remove(it + id) }
+            listOf("rows_", "time_", "state_", "list_", "listname_", "events_", "offset_", "sel_", "days_", "error_", "loading_", "loadsince_").forEach { remove(it + id) }
         }.commit()
     }
 
