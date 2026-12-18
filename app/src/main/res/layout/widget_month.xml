@@ -42,7 +42,7 @@
 
         <ImageView
             android:id="@+id/prev"
-            android:layout_width="36dp"
+            android:layout_width="32dp"
             android:layout_height="36dp"
             android:contentDescription="@string/w_prev"
             android:padding="7dp"
@@ -52,7 +52,7 @@
 
         <ImageView
             android:id="@+id/next"
-            android:layout_width="36dp"
+            android:layout_width="32dp"
             android:layout_height="36dp"
             android:contentDescription="@string/w_next"
             android:padding="7dp"
@@ -62,11 +62,28 @@
 
         <ImageView
             android:id="@+id/refresh"
-            android:layout_width="36dp"
+            android:layout_width="32dp"
             android:layout_height="36dp"
             android:contentDescription="@string/w_refresh"
-            android:padding="8dp"
+            android:padding="7dp"
             android:src="@drawable/ic_w_refresh"
+            android:tint="@color/w_sub" />
+        <ImageView
+            android:id="@+id/add"
+            android:layout_width="32dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/w_add_event"
+            android:padding="6dp"
+            android:src="@drawable/ic_w_add"
+            android:tint="@color/w_sub" />
+
+        <ImageView
+            android:id="@+id/settings"
+            android:layout_width="32dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/w_settings"
+            android:padding="7dp"
+            android:src="@drawable/ic_w_settings"
             android:tint="@color/w_sub" />
     </LinearLayout>
 
@@ -237,6 +254,7 @@
     </LinearLayout>
 
     <FrameLayout
+        android:id="@+id/list_box"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

@@ -100,4 +100,37 @@
     <string name="crash_message">Please send this report to the developer so the error can be fixed. It shows where in the code the error happened.</string>
     <string name="crash_share">Send report</string>
     <string name="w_load_stuck">Loading stopped</string>
+    <!-- widget settings and quick add -->
+    <string name="w_add_event">New event</string>
+    <string name="w_cfg_title">Widget settings</string>
+    <string name="w_cfg_done">Done</string>
+    <string name="w_cfg_calendars">Calendars</string>
+    <string name="w_cfg_cal_all">All</string>
+    <string name="w_cfg_cal_some">%1$d of %2$d shown</string>
+    <string name="w_cfg_cal_none_source">Birthdays &amp; other</string>
+    <string name="w_cfg_cal_failed">Could not load the calendars</string>
+    <string name="w_cfg_theme">Appearance</string>
+    <string name="w_cfg_theme_system">Like the system</string>
+    <string name="w_cfg_theme_light">Light</string>
+    <string name="w_cfg_theme_dark">Dark</string>
+    <string name="w_cfg_opacity">Background</string>
+    <string name="w_cfg_opacity_val">%1$d %% opaque</string>
+    <string name="w_cfg_list">List below</string>
+    <string name="w_cfg_list_off">Hidden</string>
+    <string name="w_cfg_list_1">Picked day</string>
+    <string name="w_cfg_list_n">%1$d days from the picked day</string>
+    <string name="w_cfg_hours">Hours in the week</string>
+    <string name="w_cfg_hours_auto">Automatic (8–18, widened to fit)</string>
+    <string name="w_ev_title">Title</string>
+    <string name="w_ev_all_day">All day</string>
+    <string name="w_ev_from">From</string>
+    <string name="w_ev_to">To</string>
+    <string name="w_ev_location">Location (optional)</string>
+    <string name="w_ev_calendar">Calendar</string>
+    <string name="w_ev_save">Save</string>
+    <string name="w_ev_cancel">Cancel</string>
+    <string name="w_ev_saved">Event saved</string>
+    <string name="w_ev_failed">Could not save: %1$s</string>
+    <string name="w_ev_need_title">Please enter a title</string>
+    <string name="w_ev_loading">Loading calendars …</string>
 </resources>

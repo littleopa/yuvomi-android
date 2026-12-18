@@ -19,6 +19,8 @@ class Api(private val base: String, private val cookie: String) {
 
     fun get(path: String): JSONObject = request("GET", path, null)
 
+    fun post(path: String, body: JSONObject?): JSONObject = request("POST", path, body)
+
     fun patch(path: String, body: JSONObject?): JSONObject = request("PATCH", path, body)
 
     fun data(path: String): JSONArray = get(path).optJSONArray("data") ?: JSONArray()
@@ -40,7 +42,12 @@ class Api(private val base: String, private val cookie: String) {
             }
             val code = c.responseCode
             if (code == 401) throw NotSignedIn()
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code !in 200..299) {
+                val msg = try {
+                    c.errorStream?.bufferedReader()?.use { JSONObject(it.readText()).optString("error") }
+                } catch (_: Exception) { null }
+                throw IOException(if (msg.isNullOrBlank()) "HTTP $code" else msg)
+            }
             val text = c.inputStream.bufferedReader().use { it.readText() }
             return if (text.isBlank()) JSONObject() else JSONObject(text)
         } finally {

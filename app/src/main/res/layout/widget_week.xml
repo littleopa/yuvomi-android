@@ -40,6 +40,15 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/add"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@string/w_add_event"
+            android:padding="7dp"
+            android:src="@drawable/ic_w_add"
+            android:tint="@color/w_sub" />
+
+        <ImageView
             android:id="@+id/refresh"
             android:layout_width="38dp"
             android:layout_height="38dp"
@@ -90,6 +99,7 @@
 
     <!-- events of the picked day -->
     <FrameLayout
+        android:id="@+id/list_box"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

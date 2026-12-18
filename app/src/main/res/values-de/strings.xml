@@ -99,4 +99,37 @@
     <string name="crash_message">Bitte schick diesen Bericht an den Entwickler, damit der Fehler behoben werden kann. Er zeigt, an welcher Stelle im Code der Fehler passiert ist.</string>
     <string name="crash_share">Bericht senden</string>
     <string name="w_load_stuck">Laden abgebrochen</string>
+    <!-- widget settings and quick add -->
+    <string name="w_add_event">Neuer Termin</string>
+    <string name="w_cfg_title">Widget-Einstellungen</string>
+    <string name="w_cfg_done">Fertig</string>
+    <string name="w_cfg_calendars">Kalender</string>
+    <string name="w_cfg_cal_all">Alle</string>
+    <string name="w_cfg_cal_some">%1$d von %2$d sichtbar</string>
+    <string name="w_cfg_cal_none_source">Geburtstage &amp; Sonstiges</string>
+    <string name="w_cfg_cal_failed">Kalender konnten nicht geladen werden</string>
+    <string name="w_cfg_theme">Design</string>
+    <string name="w_cfg_theme_system">Wie das System</string>
+    <string name="w_cfg_theme_light">Hell</string>
+    <string name="w_cfg_theme_dark">Dunkel</string>
+    <string name="w_cfg_opacity">Hintergrund</string>
+    <string name="w_cfg_opacity_val">%1$d %% deckend</string>
+    <string name="w_cfg_list">Liste darunter</string>
+    <string name="w_cfg_list_off">Ausgeblendet</string>
+    <string name="w_cfg_list_1">Gewählter Tag</string>
+    <string name="w_cfg_list_n">%1$d Tage ab dem gewählten</string>
+    <string name="w_cfg_hours">Stunden in der Woche</string>
+    <string name="w_cfg_hours_auto">Automatisch (8–18, passend erweitert)</string>
+    <string name="w_ev_title">Titel</string>
+    <string name="w_ev_all_day">Ganztägig</string>
+    <string name="w_ev_from">Von</string>
+    <string name="w_ev_to">Bis</string>
+    <string name="w_ev_location">Ort (optional)</string>
+    <string name="w_ev_calendar">Kalender</string>
+    <string name="w_ev_save">Speichern</string>
+    <string name="w_ev_cancel">Abbrechen</string>
+    <string name="w_ev_saved">Termin gespeichert</string>
+    <string name="w_ev_failed">Speichern fehlgeschlagen: %1$s</string>
+    <string name="w_ev_need_title">Bitte einen Titel eingeben</string>
+    <string name="w_ev_loading">Kalender werden geladen …</string>
 </resources>

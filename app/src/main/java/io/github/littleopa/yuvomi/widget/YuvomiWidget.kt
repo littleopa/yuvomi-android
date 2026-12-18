@@ -140,7 +140,8 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
 
     private fun load(ctx: Context, api: Api, store: Store, id: Int): List<Row> {
         if (kind.isCalendar) {
-            store.saveEvents(id, Cal.fetch(api, kind, store.offset(id)))
+            val extra = if (kind == Kind.WEEK || kind == Kind.MONTH) store.listDays(id) - 1 else 0
+            store.saveEvents(id, Cal.fetch(api, kind, store.offset(id), extra))
             return Cal.rows(ctx, kind, store, id)
         }
         if (kind != Kind.SHOPPING) return kind.load(ctx, api, 0)
@@ -300,14 +301,20 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
     }
 
     /** Month grid: day numbers with up to three coloured dots; tap selects the day. */
-    private fun renderMonth(ctx: Context, v: RemoteViews, store: Store, id: Int) {
+    private fun renderMonth(appCtx: Context, v: RemoteViews, store: Store, id: Int) {
+        val ctx = Look.ctx(appCtx, store, id)
+        Look.apply(ctx, v, store, id, intArrayOf(), intArrayOf(R.id.status, R.id.empty, *WEEKDAY_IDS),
+            intArrayOf(R.id.prev, R.id.next, R.id.refresh, R.id.settings, R.id.add))
         val offset = store.offset(id)
         val (first, n) = Cal.range(Kind.MONTH, offset)
         val month = Cal.monthFirst(offset).get(java.util.Calendar.MONTH)
-        val events = Cal.parse(store.events(id))
+        val events = Cal.visible(store, id)
         val selected = Cal.selectedDay(store, id, kind)
         val days = Cal.days(first, n)
         WEEKDAY_IDS.forEachIndexed { i, wid -> v.setTextViewText(wid, Fmt.weekdayShort(days[i].time)) }
+        v.setOnClickPendingIntent(R.id.settings, settings(appCtx, id))
+        v.setOnClickPendingIntent(R.id.add, addEvent(appCtx, id, selected))
+        v.setViewVisibility(R.id.list_box, if (store.listDays(id) > 0) View.VISIBLE else View.GONE)
         val brand = ctx.getColor(R.color.brand)
         days.forEachIndexed { i, c ->
             val d = Cal.day(c)
@@ -336,7 +343,7 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
                 d == selected -> R.drawable.w_cell_selected
                 else -> 0
             })
-            v.setOnClickPendingIntent(cell, broadcast(ctx, id, ACTION_SELECT, "day$i") { putExtra(EXTRA_DAY, d) })
+            v.setOnClickPendingIntent(cell, broadcast(appCtx, id, ACTION_SELECT, "day$i") { putExtra(EXTRA_DAY, d) })
         }
         // a sixth week only when the month needs it
         val lastRowUsed = days.drop(35).any { it.get(java.util.Calendar.MONTH) == month }
@@ -346,6 +353,11 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
     /** Week as a time grid (bitmap) with a tap target per day. */
     private fun renderWeek(ctx: Context, mgr: AppWidgetManager, id: Int, store: Store, state: State) {
         val v = RemoteViews(ctx.packageName, R.layout.widget_week)
+        val tc = Look.ctx(ctx, store, id)
+        Look.apply(tc, v, store, id, intArrayOf(R.id.title), intArrayOf(R.id.status, R.id.empty),
+            intArrayOf(R.id.prev, R.id.next, R.id.refresh, R.id.settings, R.id.add))
+        val showList = store.listDays(id) > 0
+        v.setViewVisibility(R.id.list_box, if (showList) View.VISIBLE else View.GONE)
         val offset = store.offset(id)
         val days = store.weekDays(id)
 
@@ -358,11 +370,8 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         v.setOnClickPendingIntent(R.id.refresh, broadcast(ctx, id, ACTION_REFRESH, "refresh"))
         v.setOnClickPendingIntent(R.id.prev, broadcast(ctx, id, ACTION_NAV, "prev") { putExtra(EXTRA_DELTA, -1) })
         v.setOnClickPendingIntent(R.id.next, broadcast(ctx, id, ACTION_NAV, "next") { putExtra(EXTRA_DELTA, 1) })
-        v.setOnClickPendingIntent(R.id.settings, PendingIntent.getActivity(ctx, id,
-            Intent(ctx, WeekConfigActivity::class.java)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        v.setOnClickPendingIntent(R.id.settings, settings(ctx, id))
+        v.setOnClickPendingIntent(R.id.add, addEvent(ctx, id, Cal.selectedDay(store, id, kind)))
 
         bindList(ctx, v, id, state)
 
@@ -374,13 +383,15 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         if (wDp <= 0) wDp = 320
         if (hDp <= 0) hDp = 380
         val gridWDp = wDp - 16
-        // grid and list share the middle 1.6 : 1 (layout weights)
-        val gridHDp = ((hDp - 16 - 44 - 30) * 1.6f / 2.6f).toInt()
+        // grid and list share the middle 1.6 : 1 (layout weights); without the list the grid takes it all
+        val middle = hDp - 16 - 44 - 30
+        val gridHDp = if (showList) (middle * 1.6f / 2.6f).toInt() else middle
         // at most 2x: sharp enough, and the bitmap stays small for the widget host
         val scale = minOf(ctx.resources.displayMetrics.density, 2f)
         val first = Cal.weekFirst(offset, days)
-        val bmp = WeekGrid.draw(ctx, Cal.parse(store.events(id)), first, days,
-            (gridWDp * scale).toInt(), (gridHDp * scale).toInt(), scale, Cal.selectedDay(store, id, kind))
+        val bmp = WeekGrid.draw(tc, Cal.visible(store, id), first, days,
+            (gridWDp * scale).toInt(), (gridHDp * scale).toInt(), scale, Cal.selectedDay(store, id, kind),
+            store.hourFrom(id), store.hourTo(id))
         v.setImageViewBitmap(R.id.grid, bmp)
 
         Cal.days(first, 7).forEachIndexed { i, c ->
@@ -394,6 +405,22 @@ abstract class YuvomiWidget(val kind: Kind) : AppWidgetProvider() {
         }
         mgr.updateAppWidget(id, v)
     }
+
+    /** Settings of a calendar widget (calendars, look, list, hours). */
+    private fun settings(ctx: Context, id: Int): PendingIntent = PendingIntent.getActivity(ctx, id,
+        Intent(ctx, CalConfigActivity::class.java)
+            .setData(Uri.parse("yuvomi-widget://$id/settings"))
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    /** The quick "new event" dialog, preset to [day] (null = today). */
+    private fun addEvent(ctx: Context, id: Int, day: String?): PendingIntent = PendingIntent.getActivity(ctx, id,
+        Intent(ctx, AddEventActivity::class.java)
+            .setData(Uri.parse("yuvomi-widget://$id/add"))
+            .putExtra(EXTRA_DAY, day)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     private fun broadcast(ctx: Context, id: Int, action: String, tag: String, extra: Intent.() -> Unit = {}): PendingIntent =
         PendingIntent.getBroadcast(

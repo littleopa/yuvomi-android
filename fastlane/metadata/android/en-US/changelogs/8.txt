@@ -1,0 +1,1 @@
+Month and week: settings for the shown calendars, light/dark, background opacity, the list below (off or several days) and the week hours. New event right from the widget via +.

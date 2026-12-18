@@ -18,10 +18,13 @@ class WidgetService : RemoteViewsService() {
     private class Factory(private val ctx: Context, private val id: Int) : RemoteViewsFactory {
         private var rows: List<Row> = emptyList()
         private var anyColor = false
+        private var tc: Context = ctx // light/dark as set for this widget
 
         override fun onCreate() {}
         override fun onDataSetChanged() {
-            rows = Store(ctx).rows(id)
+            val store = Store(ctx)
+            rows = store.rows(id)
+            tc = Look.ctx(ctx, store, id)
             anyColor = rows.any { it.color != null }
         }
         override fun onDestroy() {}
@@ -49,13 +52,14 @@ class WidgetService : RemoteViewsService() {
                 }
             }
             val v = RemoteViews(ctx.packageName, R.layout.widget_item)
-            v.setTextColor(R.id.item_title, ctx.getColor(if (r.muted) R.color.w_sub else R.color.w_text))
+            v.setTextColor(R.id.item_title, tc.getColor(if (r.muted) R.color.w_sub else R.color.w_text))
+            v.setTextColor(R.id.item_lead, tc.getColor(R.color.w_sub))
             v.setTextViewText(R.id.item_lead, r.lead)
             v.setViewVisibility(R.id.item_lead, if (r.lead.isBlank()) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.item_title, r.title)
             v.setTextViewText(R.id.item_sub, r.sub)
             v.setViewVisibility(R.id.item_sub, if (r.sub.isBlank()) View.GONE else View.VISIBLE)
-            v.setTextColor(R.id.item_sub, ctx.getColor(if (r.alert) R.color.w_alert else R.color.w_sub))
+            v.setTextColor(R.id.item_sub, tc.getColor(if (r.alert) R.color.w_alert else R.color.w_sub))
             if (r.color != null) {
                 v.setViewVisibility(R.id.item_dot, View.VISIBLE)
                 v.setInt(R.id.item_dot, "setColorFilter", r.color)

@@ -6,7 +6,7 @@
 <li>Keine Google-Dienste, kein Firebase, kein Tracking, keine Statistik.</li>
 <li>Funktioniert mit einem unveränderten Yuvomi-Server: Die App spricht Standard-Web-Push (RFC 8030/8291), der Server schickt einfach an den UnifiedPush-Endpunkt.</li>
 <li>Anmeldung mit Passwort oder Single Sign-on (z. B. Home Assistant / OIDC) bleibt in der App.</li>
-<li><b>10 Widgets</b> für den Startbildschirm: Termine, Agenda, Heute, Woche, Monatskalender, Aufgaben, Einkaufsliste, Essensplan, Geburtstage und Erinnerungen. Aufgaben, Einkäufe und Erinnerungen hakst du direkt im Widget ab.</li>
+<li><b>10 Widgets</b> für den Startbildschirm: Termine, Agenda, Heute, Woche, Monatskalender, Aufgaben, Einkaufsliste, Essensplan, Geburtstage und Erinnerungen. Aufgaben, Einkäufe und Erinnerungen hakst du direkt im Widget ab. Woche und Monat lassen sich einstellen (Kalender, Hell/Dunkel, Deckkraft, Liste, Stunden), und neue Termine legst du direkt im Widget an.</li>
 <li>Datei-Upload (Belege, Fotos, Kontakte) und Downloads.</li>
 <li>Helles und dunkles Design, Deutsch und Englisch.</li>
 </ul>

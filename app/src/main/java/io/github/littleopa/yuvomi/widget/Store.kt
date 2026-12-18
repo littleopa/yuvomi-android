@@ -61,10 +61,38 @@ class Store(context: Context) {
     fun weekDays(id: Int): Int = sp.getInt("days_$id", 7)
     fun setWeekDays(id: Int, n: Int) { sp.edit().putInt("days_$id", n).commit() }
 
+    /** Calendar widgets: hidden calendars (source keys local:N, cal:N, sub:N, or [NO_SOURCE]). */
+    fun hidden(id: Int): Set<String> = try {
+        val a = JSONArray(sp.getString("hide_$id", "[]"))
+        (0 until a.length()).map { a.getString(it) }.toSet()
+    } catch (_: Exception) { emptySet() }
+    fun setHidden(id: Int, keys: Set<String>) { sp.edit().putString("hide_$id", JSONArray(keys.toList()).toString()).commit() }
+
+    /** Look: 0 = like the system, 1 = light, 2 = dark; background opacity in percent. */
+    fun theme(id: Int): Int = sp.getInt("theme_$id", 0)
+    fun setTheme(id: Int, t: Int) { sp.edit().putInt("theme_$id", t).commit() }
+    fun opacity(id: Int): Int = sp.getInt("alpha_$id", 100)
+    fun setOpacity(id: Int, p: Int) { sp.edit().putInt("alpha_$id", p).commit() }
+
+    /** List under the grid: 0 = hidden, else number of days from the picked day. */
+    fun listDays(id: Int): Int = sp.getInt("ldays_$id", 1)
+    fun setListDays(id: Int, n: Int) { sp.edit().putInt("ldays_$id", n).commit() }
+
+    /** Week grid hours: from/to, or -1 = automatic (8–18, widened to fit). */
+    fun hourFrom(id: Int): Int = sp.getInt("hfrom_$id", -1)
+    fun hourTo(id: Int): Int = sp.getInt("hto_$id", -1)
+    fun setHours(id: Int, from: Int, to: Int) { sp.edit().putInt("hfrom_$id", from).putInt("hto_$id", to).commit() }
+
     fun forget(id: Int) {
         sp.edit().apply {
-            listOf("rows_", "time_", "state_", "list_", "listname_", "events_", "offset_", "sel_", "days_", "error_", "loading_", "loadsince_").forEach { remove(it + id) }
+            listOf("rows_", "time_", "state_", "list_", "listname_", "events_", "offset_", "sel_", "days_", "error_", "loading_", "loadsince_",
+                "hide_", "theme_", "alpha_", "ldays_", "hfrom_", "hto_").forEach { remove(it + id) }
         }.commit()
+    }
+
+    companion object {
+        /** Events that belong to no calendar (birthdays, housekeeping visits). */
+        const val NO_SOURCE = "none"
     }
 
     /** Server changed: drop all cached lines and list choices. */

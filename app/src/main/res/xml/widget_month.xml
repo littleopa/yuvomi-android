@@ -12,4 +12,6 @@
     android:targetCellWidth="4"
     android:targetCellHeight="4"
     android:updatePeriodMillis="3600000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:configure="io.github.littleopa.yuvomi.widget.CalConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

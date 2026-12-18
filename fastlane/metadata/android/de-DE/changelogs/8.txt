@@ -1,0 +1,1 @@
+Monat und Woche: Einstellungen für Kalenderauswahl, Hell/Dunkel, Hintergrund-Deckkraft, Liste darunter (aus oder mehrere Tage) und Stunden der Woche. Neuer Termin direkt aus dem Widget über +.

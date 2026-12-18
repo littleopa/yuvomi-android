@@ -37,6 +37,7 @@ object WeekGrid {
     fun draw(
         ctx: Context, events: List<CalEvent>, first: Calendar, days: Int,
         widthPx: Int, heightPx: Int, density: Float, selected: String? = null,
+        hourFrom: Int = -1, hourTo: Int = -1,
     ): Bitmap {
         val w = max(widthPx, 50)
         val h = max(heightPx, 50)
@@ -104,11 +105,12 @@ object WeekGrid {
             }
         }
 
-        // --- hour range: 8–18, widened to fit the week's events
+        // --- hour range: fixed in the settings, or 8–18 widened to fit the week's events
         val timed = keys.mapIndexed { i, k -> i to Cal.onDay(events, k).filter { it.start != null && it.startDay == it.endDay } }
-        var fromH = 8
-        var toH = 18
-        timed.forEach { (_, list) ->
+        val fixed = hourFrom >= 0 && hourTo > hourFrom
+        var fromH = if (fixed) hourFrom else 8
+        var toH = if (fixed) hourTo else 18
+        if (!fixed) timed.forEach { (_, list) ->
             list.forEach { e ->
                 val (s, en) = minutes(e)
                 fromH = min(fromH, floor(s / 60f).toInt())
@@ -151,11 +153,19 @@ object WeekGrid {
             layout(list).forEach { (e, lane, lanes) ->
                 val (s, en) = minutes(e)
                 val laneW = colW / lanes
+                var top = max(y(s), gridTop) + 1 * dp
+                var bottom = min(y(max(en, s + 20)), h.toFloat()) - 1 * dp
+                // outside fixed hours: a thin bar at the edge, so it is not lost
+                val edge = 5 * dp
+                if (bottom - top < edge) {
+                    if (s >= toH * 60) { bottom = h.toFloat() - 1 * dp; top = bottom - edge }
+                    else if (en <= fromH * 60) { top = gridTop + 1 * dp; bottom = top + edge }
+                    else bottom = top + edge
+                }
                 val rect = RectF(
-                    hourW + colW * i + laneW * lane + 1 * dp, max(y(s), gridTop) + 1 * dp,
-                    hourW + colW * i + laneW * (lane + 1) - 1 * dp, min(y(max(en, s + 20)), h.toFloat()) - 1 * dp,
+                    hourW + colW * i + laneW * lane + 1 * dp, top,
+                    hourW + colW * i + laneW * (lane + 1) - 1 * dp, bottom,
                 )
-                if (rect.height() <= 2 * dp) return@forEach
                 val col = e.color ?: brand
                 fill.color = col
                 c.drawRoundRect(rect, 3 * dp, 3 * dp, fill)

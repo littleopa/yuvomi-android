@@ -19,6 +19,7 @@ data class CalEvent(
     val color: Int?,
     val end: Date? = null,  // timed events only
     val location: String?,
+    val source: String? = null, // local:N, cal:N, sub:N (as the web calendar's filter)
 )
 
 /** Ranges, day buckets and lines for the calendar widgets (agenda, today, week, month). */
@@ -51,7 +52,25 @@ object Cal {
             color = Fmt.color(str("color") ?: str("cal_color") ?: str("local_calendar_color") ?: str("source_calendar_color")),
             location = str("location"),
             end = if (allDay) null else Fmt.parse(eRaw),
+            source = sourceKey(e),
         )
+    }
+
+    /** Same order as eventSourceKey in Yuvomi's calendar page: subscription, synced calendar, own calendar. */
+    private fun sourceKey(e: org.json.JSONObject): String? {
+        fun id(k: String) = if (e.isNull(k)) 0L else e.optLong(k)
+        id("subscription_id").takeIf { it > 0 }?.let { return "sub:$it" }
+        (id("source_calendar_ref_id").takeIf { it > 0 } ?: id("calendar_ref_id").takeIf { it > 0 })?.let { return "cal:$it" }
+        id("local_calendar_id").takeIf { it > 0 }?.let { return "local:$it" }
+        return null
+    }
+
+    /** The cached events of widget [id] without the calendars hidden in its settings. */
+    fun visible(store: Store, id: Int): List<CalEvent> {
+        val hidden = store.hidden(id)
+        val all = parse(store.events(id))
+        if (hidden.isEmpty()) return all
+        return all.filter { (it.source ?: Store.NO_SOURCE) !in hidden }
     }
 
     /** Events touching [day], all-day first, then by start time. */
@@ -92,13 +111,15 @@ object Cal {
     fun days(first: Calendar, n: Int): List<Calendar> =
         (0 until n).map { i -> (first.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i) } }
 
-    fun fetch(api: Api, kind: Kind, offset: Int): JSONArray {
+    /** [extra] days after the range: the list under the grid may run past it. */
+    fun fetch(api: Api, kind: Kind, offset: Int, extra: Int = 0): JSONArray {
         val (first, n) = range(kind, offset)
-        val last = (first.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, n - 1) }
+        val last = (first.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, n - 1 + extra.coerceAtLeast(0)) }
         val full = api.data("/calendar?from=${day(first)}&to=${day(last)}")
         // keep only what the widgets draw (the cache stays small)
         val keys = listOf("id", "title", "start_datetime", "end_datetime", "all_day", "location",
-            "color", "cal_color", "local_calendar_color", "source_calendar_color")
+            "color", "cal_color", "local_calendar_color", "source_calendar_color",
+            "subscription_id", "source_calendar_ref_id", "calendar_ref_id", "local_calendar_id")
         return JSONArray().apply {
             for (i in 0 until full.length()) {
                 val e = full.optJSONObject(i) ?: continue
@@ -175,7 +196,7 @@ object Cal {
         // nothing loaded because signed out / offline: keep the list empty so its
         // empty text ("Bitte in der App anmelden" …) stays visible
         if (store.state(id) != State.OK && store.events(id).length() == 0) return emptyList()
-        val events = parse(store.events(id))
+        val events = visible(store, id)
         val offset = store.offset(id)
         val (first, n) = range(kind, offset)
         val out = mutableListOf<Row>()
@@ -190,13 +211,19 @@ object Cal {
                         sub = listOf(r.lead, r.sub).filter { it.isNotBlank() }.joinToString(" · "))
                 }
             }
-            Kind.WEEK, Kind.MONTH -> { // the picked day under the grid
-                val d = selectedDay(store, id, kind)
-                val c = parseDay(d) ?: first
-                out += Row(id = rid++, title = dayHeader(ctx, c), url = "/calendar?date=$d", type = Row.HEADER)
-                val list = onDay(events, d)
-                if (list.isEmpty()) out += Row(id = rid++, title = ctx.getString(R.string.w_no_events_day), url = "/calendar?date=$d", muted = true)
-                list.forEach { out += eventRow(ctx, it, d, rid++) }
+            Kind.WEEK, Kind.MONTH -> { // the picked day (and the next ones, per settings) under the grid
+                val n = store.listDays(id)
+                if (n <= 0) return emptyList()
+                val sel = parseDay(selectedDay(store, id, kind)) ?: first
+                days(sel, n).forEachIndexed { i, c ->
+                    val d = day(c)
+                    val list = onDay(events, d)
+                    // several days: skip empty ones except the picked one
+                    if (list.isEmpty() && i > 0) return@forEachIndexed
+                    out += Row(id = rid++, title = dayHeader(ctx, c), url = "/calendar?date=$d", type = Row.HEADER)
+                    if (list.isEmpty()) out += Row(id = rid++, title = ctx.getString(R.string.w_no_events_day), url = "/calendar?date=$d", muted = true)
+                    list.forEach { out += eventRow(ctx, it, d, rid++) }
+                }
             }
             else -> { // AGENDA: day headings, today always shown
                 days(first, n).forEach { c ->

@@ -6,7 +6,7 @@
 <li>No Google services, no Firebase, no tracking, no analytics.</li>
 <li>Works with an unchanged Yuvomi server: the app speaks standard Web Push (RFC 8030/8291), the server just sends to the UnifiedPush endpoint.</li>
 <li>Sign-in with password or single sign-on (e.g. Home Assistant / OIDC) stays inside the app.</li>
-<li><b>10 home screen widgets</b>: events, agenda, today, week, month calendar, tasks, shopping list, meal plan, birthdays and reminders. Tick off tasks, shopping items and reminders right in the widget.</li>
+<li><b>10 home screen widgets</b>: events, agenda, today, week, month calendar, tasks, shopping list, meal plan, birthdays and reminders. Tick off tasks, shopping items and reminders right in the widget. Week and month have settings (calendars, light/dark, opacity, list, hours), and new events can be added right from the widget.</li>
 <li>File upload (receipts, photos, contacts) and downloads.</li>
 <li>Light and dark theme, German and English.</li>
 </ul>

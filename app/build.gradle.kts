@@ -21,8 +21,8 @@ android {
         applicationId = "io.github.littleopa.yuvomi"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.3.3"
+        versionCode = 8
+        versionName = "1.4.0"
     }
 
     signingConfigs {
